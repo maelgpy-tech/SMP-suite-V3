@@ -1,52 +1,60 @@
-plugins {
-    // 26.x est livré non obfusqué : plus de mappings, plus de remap.
-    // L'id du plugin Loom est net.fabricmc.fabric-loom (et non fabric-loom).
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
-}
+name: Build SMP Launcher (.exe)
 
-version = project.mod_version
-group = project.maven_group
+on:
+  push:
+  workflow_dispatch:
 
-base {
-    archivesName = project.archives_base_name
-}
+jobs:
+  mod:
+    name: Mod Fabric (jar)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+      - name: Compiler et tester le mod
+        working-directory: mod
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: |
+            mod/build/libs/smp-companion-*.jar
+            !mod/build/libs/*-sources.jar
 
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-
-    // Sans remap : implementation (et non modImplementation).
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-    // Gson et slf4j sont déjà fournis par Minecraft au runtime ; Gson est ajouté pour les tests.
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation 'com.google.code.gson:gson:2.11.0'
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.release = 25
-    options.encoding = 'UTF-8'
-}
-
-java {
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
-}
-
-test {
-    useJUnitPlatform()
-}
-
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
-    }
-}
+  launcher:
+    name: Launcher (.exe Windows)
+    runs-on: windows-latest
+    needs: mod
+    # Le .exe est produit même si le mod ne compile pas encore.
+    if: ${{ !cancelled() }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: mod-jar
+          path: launcher/resources/mods
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer les dépendances
+        working-directory: launcher
+        run: npm install --no-audit --no-fund
+      - name: Tests
+        working-directory: launcher
+        run: npm test
+      - name: Construire le .exe
+        working-directory: launcher
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SMP-Launcher-exe
+          path: launcher/dist/*.exe
