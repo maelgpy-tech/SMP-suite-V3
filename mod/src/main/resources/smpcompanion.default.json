@@ -1,0 +1,92 @@
+{
+  "version": 1,
+
+  "ai": {
+    "enabled": true,
+    "provider": "openai_compatible",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "apiKeyEnv": "SMP_AI_API_KEY",
+    "apiKeyFile": "",
+    "temperature": 0.8,
+    "maxTokens": 200,
+    "maxTokensField": "max_tokens",
+    "timeoutSeconds": 20
+  },
+
+  "persona": {
+    "botName": "IA",
+    "systemPrompt": "Tu es un joueur sympa d'un serveur Minecraft SMP entre amis. Tu réponds de façon courte, naturelle et drôle, comme dans un chat de jeu.",
+    "tone": "décontracté, taquin mais bienveillant",
+    "language": "français",
+    "allowCoordinates": false,
+    "prefixReplies": true,
+    "replyPrefix": "[IA] ",
+    "maxReplyChars": 200,
+    "extraRules": [
+      "Ne conseille jamais de tricher ni d'utiliser des exploits.",
+      "Reste dans l'esprit entre potes : pas d'insultes réelles."
+    ]
+  },
+
+  "triggers": {
+    "privateMessage": true,
+    "publicChat": true,
+    "mentions": ["@ia"],
+    "randomReplyChance": 0.0,
+    "cooldownSecondsPerPlayer": 8,
+    "maxRepliesPerMinute": 6,
+    "reactionDelayMinMs": 1200,
+    "reactionDelayMaxMs": 3500,
+    "allowedPlayers": [],
+    "ignoredPlayers": []
+  },
+
+  "chatPatterns": {
+    "logRawMessages": false,
+    "sendPrivateCommand": "msg {player} {text}",
+    "privateIncoming": [
+      "^(?<sender>\\w{1,16}) whispers to you: (?<message>.+)$",
+      "^(?<sender>\\w{1,16}) vous chuchote : (?<message>.+)$",
+      "^\\[(?<sender>\\w{1,16}) -> (?:me|moi)\\] (?<message>.+)$"
+    ],
+    "publicChat": [
+      "^<(?<sender>\\w{1,16})> (?<message>.+)$",
+      "^(?<sender>\\w{1,16}) » (?<message>.+)$"
+    ],
+    "ignore": [
+      "^You whisper to \\w{1,16}: .+$",
+      "^Vous chuchotez à \\w{1,16} : .+$",
+      "^\\[(?:me|moi) -> \\w{1,16}\\] .+$"
+    ]
+  },
+
+  "memory": {
+    "enabled": true,
+    "maxMessages": 20
+  },
+
+  "radar": {
+    "enabled": true,
+    "startVisible": true,
+    "mode": "fair_play",
+    "alertRadius": 48.0,
+    "maxEntries": 5,
+    "joinLeaveNotifications": true,
+    "proximityAlerts": true,
+    "showLastKnown": false,
+    "showCoordinates": false,
+    "hudX": 6,
+    "hudY": 6
+  },
+
+  "nav": {
+    "enabled": true,
+    "maxFallBlocks": 3,
+    "allowSwim": true,
+    "maxSearchMs": 1500,
+    "sprint": true,
+    "turnSpeedDegPerTick": 25.0,
+    "followDistance": 3.0
+  }
+}

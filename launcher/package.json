@@ -1,0 +1,48 @@
+{
+  "name": "smp-launcher",
+  "version": "0.1.0",
+  "description": "Launcher Minecraft pour un SMP entre amis : compte Microsoft, Fabric, mod SMP Companion, réglages IA.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Toi",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.smpcompanion.launcher",
+    "productName": "SMP Launcher",
+    "artifactName": "SMP-Launcher-${version}.exe",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/mods",
+        "to": "mods",
+        "filter": [
+          "*.jar"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "SMP-Launcher-${version}.exe"
+    }
+  }
+}

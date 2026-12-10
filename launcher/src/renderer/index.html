@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMP Launcher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand">SMP<span>Launcher</span></div>
+  <nav id="tabs">
+    <button data-tab="play" class="on">Jouer</button>
+    <button data-tab="ai">IA</button>
+    <button data-tab="persona">Personnalité</button>
+    <button data-tab="chat">Chat &amp; MP</button>
+    <button data-tab="radar">Radar</button>
+    <button data-tab="nav">Déplacement</button>
+    <button data-tab="adv">Avancé</button>
+  </nav>
+  <div class="side-foot">
+    <button id="saveAll" class="primary">Enregistrer</button>
+    <p class="hint" id="saveHint">Le mod relit la config en jeu (≈ 2 s), sans redémarrer.</p>
+    <ul id="errors" class="errors"></ul>
+  </div>
+</aside>
+
+<main>
+  <!-- ============ JOUER ============ -->
+  <section id="tab-play" class="tab on">
+    <h1>Jouer</h1>
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="label">Compte Microsoft</div>
+          <div id="accountName" class="big">Non connecté</div>
+        </div>
+        <div class="row">
+          <button id="btnLogin">Se connecter</button>
+          <button id="btnLogout" class="ghost" hidden>Déconnexion</button>
+        </div>
+      </div>
+      <div id="loginBox" class="loginbox" hidden>
+        <p>Une page Microsoft s'est ouverte. Saisis ce code pour valider la connexion :</p>
+        <div id="userCode" class="code"></div>
+        <button id="btnCancelLogin" class="ghost">Annuler</button>
+      </div>
+    </div>
+
+    <div class="card grid2">
+      <label>Serveur (rejoint automatiquement)
+        <input data-set="server" placeholder="play.mon-smp.fr:25565">
+      </label>
+      <label>Mémoire du jeu (Mo)
+        <input data-set="memoryMb" type="number" min="1024" step="512">
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <div class="grow">
+          <div id="progressLabel" class="label">Prêt.</div>
+          <div class="bar"><div id="bar"></div></div>
+        </div>
+        <button id="btnPlay" class="primary big-btn">Jouer</button>
+        <button id="btnStop" class="danger big-btn" hidden>Arrêter</button>
+      </div>
+      <p id="modWarn" class="warn" hidden>Le mod SMP Companion n'est pas inclus dans ce launcher : le jeu démarrera sans IA ni radar.</p>
+    </div>
+
+    <div class="card">
+      <div class="row between"><div class="label">Journal</div><button id="btnFolder" class="ghost">Ouvrir le dossier du jeu</button></div>
+      <pre id="logs"></pre>
+    </div>
+  </section>
+
+  <!-- ============ IA ============ -->
+  <section id="tab-ai" class="tab">
+    <h1>Fournisseur &amp; modèle</h1>
+    <div class="card">
+      <label class="check"><input type="checkbox" data-cfg="ai.enabled"> IA activée</label>
+      <div class="presets">
+        <span class="label">Préréglages</span>
+        <button class="ghost" data-preset="openai">OpenAI</button>
+        <button class="ghost" data-preset="anthropic">Anthropic</button>
+        <button class="ghost" data-preset="ollama">Ollama (local)</button>
+      </div>
+      <div class="grid2">
+        <label>Type d'API
+          <select data-cfg="ai.provider">
+            <option value="openai_compatible">Compatible OpenAI (OpenAI, Ollama, LM Studio, OpenRouter…)</option>
+            <option value="anthropic">Anthropic</option>
+          </select>
+        </label>
+        <label>Modèle <input data-cfg="ai.model"></label>
+        <label class="span2">URL de l'API <input data-cfg="ai.baseUrl" placeholder="https://api.openai.com/v1"></label>
+        <label class="span2">Clé API
+          <input id="apiKey" type="password" autocomplete="off" placeholder="">
+          <small>Chiffrée par Windows, jamais écrite dans le fichier de config ni envoyée à l'interface. Laisse vide pour la conserver.</small>
+        </label>
+        <label>Température <input type="number" step="0.1" min="0" max="2" data-cfg="ai.temperature"></label>
+        <label>Tokens max. <input type="number" min="16" max="2000" data-cfg="ai.maxTokens"></label>
+        <label>Paramètre de limite
+          <select data-cfg="ai.maxTokensField"><option>max_tokens</option><option>max_completion_tokens</option></select>
+        </label>
+        <label>Délai max. (s) <input type="number" min="3" max="120" data-cfg="ai.timeoutSeconds"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERSONNALITÉ ============ -->
+  <section id="tab-persona" class="tab">
+    <h1>Personnalité &amp; règles</h1>
+    <div class="card grid2">
+      <label>Nom de l'IA <input data-cfg="persona.botName"></label>
+      <label>Langue <input data-cfg="persona.language"></label>
+      <label class="span2">Prompt système <textarea rows="5" data-cfg="persona.systemPrompt"></textarea></label>
+      <label class="span2">Ton / style <input data-cfg="persona.tone"></label>
+      <label class="span2">Règles supplémentaires (une par ligne)
+        <textarea rows="4" data-cfg="persona.extraRules" data-type="lines"></textarea></label>
+      <label class="check"><input type="checkbox" data-cfg="persona.allowCoordinates"> Autoriser l'IA à parler de coordonnées</label>
+      <label class="check"><input type="checkbox" data-cfg="persona.prefixReplies"> Préfixer les réponses</label>
+      <label>Préfixe <input data-cfg="persona.replyPrefix"></label>
+      <label>Longueur max. d'une réponse <input type="number" min="20" max="240" data-cfg="persona.maxReplyChars"></label>
+    </div>
+    <h2>Mémoire</h2>
+    <div class="card grid2">
+      <label class="check"><input type="checkbox" data-cfg="memory.enabled"> Garder le contexte récent du chat</label>
+      <label>Nombre de messages <input type="number" min="0" max="100" data-cfg="memory.maxMessages"></label>
+      <p class="hint span2">Les messages privés ne sont jamais visibles dans les réponses publiques. Vider la mémoire en jeu : <code>/smpai clear</code>.</p>
+    </div>
+  </section>
+
+  <!-- ============ CHAT ============ -->
+  <section id="tab-chat" class="tab">
+    <h1>Déclencheurs</h1>
+    <div class="card grid2">
+      <label class="check"><input type="checkbox" data-cfg="triggers.privateMessage"> Répondre aux /msg</label>
+      <label class="check"><input type="checkbox" data-cfg="triggers.publicChat"> Répondre au chat public</label>
+      <label class="span2">Mentions (une par ligne, ex. @ia)
+        <textarea rows="2" data-cfg="triggers.mentions" data-type="lines"></textarea></label>
+      <label>Réponse aléatoire (0 à 1) <input type="number" step="0.05" min="0" max="1" data-cfg="triggers.randomReplyChance"></label>
+      <label>Pause par joueur (s) <input type="number" min="0" data-cfg="triggers.cooldownSecondsPerPlayer"></label>
+      <label>Réponses max. par minute <input type="number" min="0" data-cfg="triggers.maxRepliesPerMinute"></label>
+      <span></span>
+      <label>Délai de réaction min. (ms) <input type="number" min="0" data-cfg="triggers.reactionDelayMinMs"></label>
+      <label>Délai de réaction max. (ms) <input type="number" min="0" data-cfg="triggers.reactionDelayMaxMs"></label>
+      <label>Seulement ces joueurs (vide = tous)
+        <textarea rows="2" data-cfg="triggers.allowedPlayers" data-type="lines"></textarea></label>
+      <label>Joueurs ignorés
+        <textarea rows="2" data-cfg="triggers.ignoredPlayers" data-type="lines"></textarea></label>
+    </div>
+    <h1>Formats de chat</h1>
+    <div class="card grid2">
+      <p class="hint span2">Chaque regex doit commencer par <code>^</code>, finir par <code>$</code> et contenir <code>(?&lt;sender&gt;…)</code> et <code>(?&lt;message&gt;…)</code>.
+        Active le journal brut, joue une minute, puis adapte les motifs aux lignes vues dans <em>logs/latest.log</em>.</p>
+      <label class="span2">Commande d'envoi d'un MP <input data-cfg="chatPatterns.sendPrivateCommand" placeholder="msg {player} {text}"></label>
+      <label class="span2">MP reçus (une regex par ligne)
+        <textarea rows="4" class="mono" data-cfg="chatPatterns.privateIncoming" data-type="lines"></textarea></label>
+      <label class="span2">Chat public
+        <textarea rows="3" class="mono" data-cfg="chatPatterns.publicChat" data-type="lines"></textarea></label>
+      <label class="span2">Lignes à ignorer (écho de tes propres MP…)
+        <textarea rows="3" class="mono" data-cfg="chatPatterns.ignore" data-type="lines"></textarea></label>
+      <label class="check span2"><input type="checkbox" data-cfg="chatPatterns.logRawMessages"> Journaliser les lignes de chat brutes (pour ajuster les regex)</label>
+    </div>
+  </section>
+
+  <!-- ============ RADAR ============ -->
+  <section id="tab-radar" class="tab">
+    <h1>Radar de joueurs</h1>
+    <div class="card grid2">
+      <label class="check"><input type="checkbox" data-cfg="radar.enabled"> Radar activé</label>
+      <label class="check"><input type="checkbox" data-cfg="radar.startVisible"> Affiché au démarrage (touche R en jeu)</label>
+      <label class="span2">Mode
+        <select data-cfg="radar.mode">
+          <option value="fair_play">Fair-play entre potes — seulement les joueurs déjà chargés autour de toi</option>
+          <option value="full">Repérage complet — + dernières positions connues et coordonnées</option>
+        </select>
+      </label>
+      <label>Rayon d'alerte (blocs) <input type="number" min="4" data-cfg="radar.alertRadius"></label>
+      <label>Joueurs affichés <input type="number" min="1" max="20" data-cfg="radar.maxEntries"></label>
+      <label class="check"><input type="checkbox" data-cfg="radar.proximityAlerts"> Alerte quand un joueur approche</label>
+      <label class="check"><input type="checkbox" data-cfg="radar.joinLeaveNotifications"> Notifier arrivées / départs</label>
+      <label class="check"><input type="checkbox" data-cfg="radar.showLastKnown"> Dernières positions connues <small>(mode complet)</small></label>
+      <label class="check"><input type="checkbox" data-cfg="radar.showCoordinates"> Afficher les coordonnées <small>(mode complet)</small></label>
+      <label>Position X <input type="number" data-cfg="radar.hudX"></label>
+      <label>Position Y <input type="number" data-cfg="radar.hudY"></label>
+      <p class="hint span2">Limites du jeu : on ne voit que les joueurs dont l'entité est chargée côté client ; jamais ceux d'une autre dimension.</p>
+    </div>
+  </section>
+
+  <!-- ============ DÉPLACEMENT ============ -->
+  <section id="tab-nav" class="tab">
+    <h1>Assistant de déplacement</h1>
+    <div class="card grid2">
+      <p class="hint span2">Commandes en jeu : <code>/smpnav goto x y z</code>, <code>/smpnav player pseudo</code>, <code>/smpnav stop</code>.
+        Il simule seulement avancer / sprint / sauter, et s'arrête dès que tu touches au clavier. Il ne casse ni ne pose aucun bloc.</p>
+      <label class="check"><input type="checkbox" data-cfg="nav.enabled"> Assistant activé</label>
+      <label class="check"><input type="checkbox" data-cfg="nav.sprint"> Sprinter</label>
+      <label class="check"><input type="checkbox" data-cfg="nav.allowSwim"> Autoriser la nage</label>
+      <label>Chute max. volontaire (blocs, 3 = sans dégâts) <input type="number" min="0" max="3" data-cfg="nav.maxFallBlocks"></label>
+      <label>Temps de recherche max. (ms) <input type="number" min="100" max="10000" data-cfg="nav.maxSearchMs"></label>
+      <label>Vitesse de rotation (°/tick) <input type="number" min="5" max="90" data-cfg="nav.turnSpeedDegPerTick"></label>
+      <label>Distance d'arrêt près d'un ami (blocs) <input type="number" step="0.5" min="1.5" data-cfg="nav.followDistance"></label>
+    </div>
+  </section>
+
+  <!-- ============ AVANCÉ ============ -->
+  <section id="tab-adv" class="tab">
+    <h1>Avancé</h1>
+    <div class="card grid2">
+      <label>Version de Minecraft <input data-set="mcVersion"></label>
+      <label class="check"><input type="checkbox" data-set="keepLauncherOpen"> Garder le launcher ouvert pendant le jeu</label>
+      <label class="span2">Java (laisser vide = détection automatique)
+        <div class="row"><input class="grow" data-set="javaPath" placeholder="C:\Program Files\Eclipse Adoptium\jdk-25\bin\java.exe">
+          <button id="btnJava" class="ghost">Détecter</button></div>
+        <small id="javaInfo"></small>
+      </label>
+      <label class="span2">Arguments JVM supplémentaires <input data-set="extraJvmArgs"></label>
+      <label class="span2">Identifiant d'application Azure (client ID)
+        <input data-set="azureClientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+        <small>Nécessaire pour la connexion Microsoft officielle : voir le README (création gratuite de l'application).</small>
+      </label>
+    </div>
+  </section>
+</main>
+<script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "smpcompanion",
+  "version": "${version}",
+  "name": "SMP Companion",
+  "description": "Compagnon IA (chat + /msg) et radar de joueurs léger pour un SMP entre amis.",
+  "authors": ["Toi"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.smpcompanion.platform.SmpCompanionClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
